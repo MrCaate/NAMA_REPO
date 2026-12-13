@@ -1,0 +1,13 @@
+# Hasil kompilasi
+*.exe
+*.o
+*.out
+pengenceran
+
+# Data lokal yang dibuat program
+pengenceran.cfg
+pengenceran_history.txt
+
+# File sistem
+.DS_Store
+Thumbs.db

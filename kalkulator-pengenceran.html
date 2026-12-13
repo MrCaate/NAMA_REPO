@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kalkulator Pengenceran — M₁V₁ = M₂V₂</title>
+<style>
+  :root{
+    --navy:#0b2239;
+    --teal:#0e9384;
+    --teal-dark:#0b7a6e;
+    --teal-soft:#e6f6f4;
+    --ink:#142b3f;
+    --muted:#5f7690;
+    --line:#dce6ef;
+    --bg:#f3f7fa;
+    --card:#ffffff;
+    --danger:#c2413c;
+    --shadow:0 12px 30px rgba(11,34,57,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;
+    min-height:100vh;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px 64px}
+
+  header{
+    background:linear-gradient(135deg,#0b2239,#123a55 55%,#0e5f66);
+    color:#fff;padding:38px 0 46px;margin-bottom:-26px;
+  }
+  header .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand .mark{
+    width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
+    font-size:1.15rem;font-weight:700;letter-spacing:-.04em;
+  }
+  h1{font-size:1.6rem;letter-spacing:-.02em;font-weight:700}
+  header p{color:#a8c4d6;font-size:.9rem;margin-top:2px}
+  .formula-pill{
+    font-family:Consolas,'Courier New',monospace;font-size:1rem;letter-spacing:.04em;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
+    padding:10px 16px;border-radius:10px;color:#c7f7ef;
+  }
+  .header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .decimal-setting{
+    display:flex;align-items:center;gap:8px;font-size:.78rem;color:#bcd6e0;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
+    padding:8px 12px;border-radius:10px;
+  }
+  .decimal-setting input{
+    width:52px;padding:6px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,.12);color:#fff;font-size:.85rem;text-align:center;font-family:inherit;
+  }
+  .decimal-setting input:focus{outline:2px solid #7ff0e0;background:rgba(255,255,255,.2)}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:26px;margin-bottom:20px;
+  }
+  .card-title{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .card-title .no{
+    width:26px;height:26px;border-radius:8px;background:var(--teal-soft);color:var(--teal-dark);
+    font-size:.8rem;font-weight:700;display:grid;place-items:center;
+  }
+  h2{font-size:1.12rem;font-weight:700}
+  .sub{color:var(--muted);font-size:.87rem;margin-bottom:20px}
+
+  .targets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+  .target-btn{
+    border:1px solid var(--line);background:#fff;border-radius:11px;padding:13px 8px;
+    cursor:pointer;font-weight:600;font-size:.88rem;color:var(--muted);
+    transition:.18s ease;font-family:inherit;
+  }
+  .target-btn small{display:block;font-weight:400;font-size:.72rem;margin-top:2px;opacity:.8}
+  .target-btn:hover{border-color:var(--teal);color:var(--teal-dark)}
+  .target-btn.active{
+    background:var(--teal);border-color:var(--teal);color:#fff;
+    box-shadow:0 8px 18px rgba(14,147,132,.25);
+  }
+
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .density-row{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin-top:14px;padding:11px 14px;border:1px dashed #b9d8d1;border-radius:10px;
+    background:#f5fbfa;font-size:.82rem;color:var(--muted);
+  }
+  .density-row label{font-weight:600;color:var(--ink)}
+  .density-row input{width:86px;flex:none;padding:8px 10px;font-size:.88rem}
+  .density-row select{width:auto}
+  .field{border:1px solid var(--line);border-radius:12px;padding:14px 16px;transition:.2s}
+  .field.is-target{border-color:var(--teal);background:var(--teal-soft)}
+  .field-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+  .field label{font-weight:600;font-size:.9rem}
+  .field label b{color:var(--teal-dark)}
+  .badge{
+    font-size:.68rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:3px 8px;border-radius:20px;background:#eef3f7;color:var(--muted);
+  }
+  .is-target .badge{background:var(--teal);color:#fff}
+  .controls{display:flex;gap:8px}
+  input,select{
+    font-family:inherit;font-size:.95rem;color:var(--ink);
+    border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:#fff;
+    outline:none;min-width:0;
+  }
+  input{flex:1;width:100%}
+  select{width:104px;cursor:pointer}
+  input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
+  .is-target input{background:#f7fdfc;color:var(--teal-dark);font-weight:700;cursor:not-allowed}
+  input[type=number]::-webkit-inner-spin-button{opacity:.4}
+
+  .actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .btn{
+    font-family:inherit;font-size:.92rem;font-weight:600;border-radius:10px;
+    padding:12px 22px;cursor:pointer;border:1px solid transparent;transition:.18s;
+  }
+  .btn-primary{background:var(--teal);color:#fff;flex:1;min-width:180px}
+  .btn-primary:hover{background:var(--teal-dark)}
+  .btn-ghost{background:#fff;border-color:var(--line);color:var(--muted)}
+  .btn-ghost:hover{border-color:var(--teal);color:var(--teal-dark)}
+  .error{
+    margin-top:16px;padding:12px 14px;border-radius:10px;background:#fdf0ef;
+    border:1px solid #f3c9c6;color:var(--danger);font-size:.88rem;
+  }
+
+  .result{background:linear-gradient(150deg,#0d2b3d,#10544f);color:#fff;border:none}
+  .result .sub{color:#a9cbd0}
+  .result-main{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .result-value{font-size:2.9rem;font-weight:700;letter-spacing:-.03em;color:#c9fff2;line-height:1.1}
+  .result-value span{font-size:1.25rem;font-weight:500;opacity:.85}
+  .factor{
+    text-align:right;font-size:.8rem;color:#a9cbd0;
+  }
+  .factor b{display:block;font-size:1.35rem;color:#ffd9a8;letter-spacing:-.01em}
+  .steps{
+    margin-top:22px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.1);
+    border-radius:12px;padding:18px;font-family:Consolas,'Courier New',monospace;
+    font-size:.87rem;line-height:1.9;color:#d5ecec;overflow-x:auto;
+  }
+  .steps .lbl{display:block;font-family:'Segoe UI',sans-serif;font-size:.72rem;
+    letter-spacing:.12em;text-transform:uppercase;color:#79b8b2;margin-bottom:6px}
+  .steps .hi{color:#9dffe8;font-weight:700}
+  .result-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .btn-light{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff}
+  .btn-light:hover{background:rgba(255,255,255,.2)}
+
+  /* Penambahan pelarut */
+  .solvent-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .solvent-result{
+    margin-top:20px;padding:20px;border-radius:12px;
+    background:linear-gradient(135deg,#e8f6f3,#eef7fb);border:1px solid #bcdcd6;
+  }
+  .solvent-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .solvent-summary .box{
+    background:#fff;border:1px solid #cfe4e0;border-radius:10px;padding:14px;text-align:center;
+  }
+  .solvent-summary .box .lbl{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .solvent-summary .box .num{font-size:1.55rem;font-weight:700;color:var(--teal-dark);margin-top:4px;letter-spacing:-.02em}
+  .solvent-summary .box.add .num{color:#b55f17}
+  .steps-light{
+    margin-top:16px;background:#fff;border:1px solid #d6e6e3;border-radius:10px;padding:16px 18px;
+    font-family:Consolas,'Courier New',monospace;font-size:.86rem;line-height:1.9;color:#26535a;overflow-x:auto;
+  }
+  .steps-light .hd{font-family:'Segoe UI',sans-serif;font-weight:700;color:var(--teal-dark);margin-bottom:4px}
+  .steps-light .eq{padding-left:14px}
+  .steps-light .ans{color:#0e7a6e;font-weight:700}
+  .assumption{margin-top:12px;font-size:.8rem;color:var(--muted)}
+
+  .presets{display:flex;gap:10px;flex-wrap:wrap}
+  .preset{
+    border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;
+    cursor:pointer;font-family:inherit;font-size:.83rem;color:var(--ink);transition:.18s;text-align:left;
+  }
+  .preset:hover{border-color:var(--teal);background:var(--teal-soft)}
+  .preset b{color:var(--teal-dark)}
+
+  .history-list{display:flex;flex-direction:column;gap:8px}
+  .empty{color:var(--muted);font-size:.87rem;font-style:italic}
+  .hist-item{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:.88rem;
+  }
+  .hist-item .h-main b{color:var(--teal-dark)}
+  .hist-item .h-meta{font-size:.72rem;color:var(--muted);margin-top:2px}
+  .hist-item button{
+    border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;
+    cursor:pointer;font-family:inherit;font-size:.78rem;color:var(--teal-dark);white-space:nowrap;
+  }
+  .hist-item button:hover{background:var(--teal-soft);border-color:var(--teal)}
+
+  .info{font-size:.9rem;color:var(--muted)}
+  .info p{margin-bottom:10px}
+  .info strong{color:var(--ink)}
+  .info code{background:#eef3f7;padding:2px 6px;border-radius:5px;font-size:.85em}
+  .info ul{padding-left:20px;margin:8px 0}
+  .info li{margin-bottom:5px}
+  .note{margin-top:14px;padding:12px 14px;background:#fff8ec;border:1px solid #f3e0bd;
+    border-radius:10px;color:#7a5a1e;font-size:.84rem}
+
+  footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px 0 0}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--navy);color:#fff;padding:11px 20px;border-radius:10px;
+    font-size:.86rem;opacity:0;pointer-events:none;transition:.25s;z-index:10;box-shadow:var(--shadow);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%)}
+
+  @media(max-width:650px){
+    header{padding:28px 0 42px}
+    h1{font-size:1.35rem}
+    .card{padding:20px}
+    .targets{grid-template-columns:1fr 1fr}
+    .fields{grid-template-columns:1fr}
+    .solvent-grid{grid-template-columns:1fr 1fr}
+    .solvent-summary{grid-template-columns:1fr}
+    .result-value{font-size:2.3rem}
+    .factor{text-align:left}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="mark">M·V</div>
+      <div>
+        <h1>Kalkulator Pengenceran</h1>
+        <p>Menghitung komponen larutan dengan persamaan M₁V₁ = M₂V₂</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="decimal-setting">
+        <label for="decimals">Desimal hasil</label>
+        <input type="number" id="decimals" min="0" max="8" value="2" aria-label="Jumlah angka desimal hasil">
+      </div>
+      <div class="formula-pill">M₁ · V₁ = M₂ · V₂</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- KALKULATOR -->
+  <section class="card" style="margin-top:18px">
+    <div class="card-title"><span class="no">1</span><h2>Pilih yang ingin dicari</h2></div>
+    <p class="sub">Klik variabel yang tidak diketahui, lalu isi tiga nilai lainnya.</p>
+    <div class="targets" id="targets"></div>
+
+    <div class="fields" id="fields"></div>
+
+    <div class="density-row" id="densityRow" hidden>
+      <label for="density">Kerapatan larutan</label>
+      <input type="number" id="density" step="any" min="0" value="1" aria-label="Kerapatan larutan dalam g per mL">
+      <span>g/mL — dipakai untuk mengkonversi gram ↔ mL (default 1, sesuai larutan berair).</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="hitung">Hitung Hasil →</button>
+      <button class="btn btn-ghost" id="reset">Reset</button>
+    </div>
+    <div class="error" id="error" hidden></div>
+  </section>
+
+  <!-- HASIL -->
+  <section class="card result" id="result" hidden>
+    <div class="card-title"><span class="no" style="background:rgba(255,255,255,.15);color:#fff">✓</span><h2>Hasil Perhitungan</h2></div>
+    <p class="sub">Berikut nilai variabel yang dicari beserta langkahnya.</p>
+    <div class="result-main">
+      <div>
+        <div style="font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:#79b8b2">Nilai yang dicari</div>
+        <div class="result-value" id="resultValue">—</div>
+      </div>
+      <div class="factor">
+        Faktor pengenceran (F = M₁ / M₂)
+        <b id="factorValue">—</b>
+        <span id="factorNote"></span>
+      </div>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div class="result-actions">
+      <button class="btn btn-light" id="salin">Salin hasil</button>
+      <button class="btn btn-light" id="bersihkan">Tutup hasil</button>
+    </div>
+  </section>
+
+  <!-- PENAMBAHAN PELARUT -->
+  <section class="card" id="solventCard">
+    <div class="card-title"><span class="no">2</span><h2>Penambahan Pelarut</h2></div>
+    <p class="sub">Hitung massa akhir dan jumlah pelarut yang harus ditambahkan untuk menurunkan kadar (% b/b). Angka desimal boleh ditulis dengan titik atau koma.</p>
+    <div class="solvent-grid">
+      <div class="field">
+        <div class="field-top"><label for="sol-c1"><b>C₁</b> — Kadar awal</label></div>
+        <div class="controls"><input type="text" inputmode="decimal" id="sol-c1" value="35" placeholder="mis. 35" autocomplete="off" spellcheck="false" aria-label="Kadar awal dalam persen"><select id="sol-c1-unit" aria-label="Satuan kadar awal" disabled><option>%</option></select></div>
+      </div>
+      <div class="field">
+        <div class="field-top"><label for="sol-m1"><b>m₁</b> — Massa awal</label></div>
+        <div class="controls"><input type="text" inputmode="decimal" id="sol-m1" value="1000" placeholder="mis. 1000" autocomplete="off" spellcheck="false" aria-label="Massa awal dalam gram"><select id="sol-m1-unit" aria-label="Satuan massa awal" disabled><option>gram</option></select></div>
+      </div>
+      <div class="field">
+        <div class="field-top"><label for="sol-c2"><b>C₂</b> — Kadar target</label></div>
+        <div class="controls"><input type="text" inputmode="decimal" id="sol-c2" value="33" placeholder="mis. 33" autocomplete="off" spellcheck="false" aria-label="Kadar target dalam persen"><select id="sol-c2-unit" aria-label="Satuan kadar target" disabled><option>%</option></select></div>
+      </div>
+      <div class="field">
+        <div class="field-top"><label for="sol-nama">Nama pelarut</label></div>
+        <div class="controls"><input type="text" id="sol-nama" value="air" placeholder="mis. air"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="hitungSolvent">Hitung Penambahan →</button>
+      <button class="btn btn-ghost" id="ambilDariUtama">Ambil dari kalkulator utama ↙</button>
+      <button class="btn btn-ghost" id="resetSolvent">Reset</button>
+    </div>
+    <div class="error" id="errorSolvent" hidden></div>
+
+    <div class="solvent-result" id="solventResult" hidden>
+      <div class="solvent-summary">
+        <div class="box"><div class="lbl">Massa akhir (m₂)</div><div class="num" id="sol-m2">—</div></div>
+        <div class="box add"><div class="lbl" id="sol-tambah-lbl">Pelarut ditambahkan</div><div class="num" id="sol-tambah">—</div></div>
+        <div class="box"><div class="lbl">Kadar akhir</div><div class="num" id="sol-kadar">—</div></div>
+      </div>
+      <div class="steps-light" id="sol-steps"></div>
+      <div class="assumption">Asumsi: kadar awal dan target menggunakan basis konsentrasi massa (% b/b) serta tidak ada kehilangan massa selama pencampuran.</div>
+      <div class="result-actions">
+        <button class="btn btn-ghost" id="salinSolvent" style="border-color:#bcdcd6;color:var(--teal-dark)">Salin hasil</button>
+        <button class="btn btn-ghost" id="tutupSolvent" style="border-color:#bcdcd6;color:var(--muted)">Tutup hasil</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRESET -->
+  <section class="card">
+    <div class="card-title"><span class="no">3</span><h2>Contoh cepat</h2></div>
+    <p class="sub">Klik untuk mengisi otomatis salah satu contoh perhitungan.</p>
+    <div class="presets" id="presets"></div>
+  </section>
+
+  <!-- RIWAYAT -->
+  <section class="card">
+    <div class="card-title" style="justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:10px"><span class="no">4</span><h2>Riwayat</h2></div>
+      <button class="btn btn-ghost" id="hapusRiwayat" style="padding:7px 12px;font-size:.78rem">Hapus semua</button>
+    </div>
+    <p class="sub">Perhitungan tersimpan di browser ini (maks. 10 entri).</p>
+    <div class="history-list" id="history"></div>
+  </section>
+
+  <!-- PANDUAN -->
+  <section class="card info">
+    <div class="card-title"><span class="no">i</span><h2>Cara kerja rumus pengenceran</h2></div>
+    <p>Persamaan <strong>M₁V₁ = M₂V₂</strong> berlaku karena jumlah zat terlarut tetap sama sebelum dan sesudah pengenceran — yang berubah hanya volumenya.</p>
+    <ul>
+      <li><strong>M₁</strong> = konsentrasi larutan stok (awal)</li>
+      <li><strong>V₁</strong> = volume stok yang diambil</li>
+      <li><strong>M₂</strong> = konsentrasi larutan akhir yang diinginkan</li>
+      <li><strong>V₂</strong> = volume akhir larutan setelah dicerken</li>
+    </ul>
+    <p>Contoh: untuk membuat 100 mL larutan 0,1 M dari stok 1 M, diperlukan <code>V₁ = (0,1 × 100) / 1 = 10 mL</code> stok, lalu ditambah pelarut sampai volume akhir 100 mL.</p>
+    <p>Contoh lain: larutan stok 10% ingin dibuat 500 g larutan 2%. Berat stok yang diperlukan <code>V₁ = (2% × 500 g) / 10% = 100 g</code>.</p>
+    <div class="note"><strong>Catatan satuan:</strong> M₁ dan M₂ harus satu keluarga satuan yang sama: <strong>M / mM / µM / nM</strong>, <strong>ppm / mg/L</strong>, atau <strong>%</strong>. Satuan volume/jumlah (mL / L / µL / g) boleh berbeda — dikonversi otomatis. Untuk satuan <strong>g</strong>, aplikasi memakai kerapatan larutan (g/mL); ubah kolom kerapatan bila densitas larutan tidak 1 g/mL.</div>
+  </section>
+
+  <footer>© Kalkulator Pengenceran · M₁V₁ = M₂V₂</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Konfigurasi ---------- */
+  const VARS = {
+    m1:{symbol:'M₁', name:'Konsentrasi awal', type:'conc', defaultUnit:'M', defaultVal:'1'},
+    v1:{symbol:'V₁', name:'Volume stok',     type:'vol',  defaultUnit:'mL', defaultVal:'10'},
+    m2:{symbol:'M₂', name:'Konsentrasi akhir',type:'conc', defaultUnit:'M', defaultVal:'0.1'},
+    v2:{symbol:'V₂', name:'Volume akhir',    type:'vol',  defaultUnit:'mL', defaultVal:'100'}
+  };
+  const UNITS = {
+    conc:{
+      M:{f:1,      family:'molar'},
+      mM:{f:1e-3,  family:'molar'},
+      'µM':{f:1e-6,family:'molar'},
+      nM:{f:1e-9,  family:'molar'},
+      ppm:{f:1,    family:'massa'},
+      'mg/L':{f:1, family:'massa'},
+      '%':{f:1,    family:'persen'}
+    },
+    vol:{
+      mL:{f:1,    family:'volume'},
+      L:{f:1000,  family:'volume'},
+      'µL':{f:.001,family:'volume'},
+      g:{f:1,     family:'massa'}
+    }
+  };
+  const FORMULA = {
+    m1:{num:['m2','v2'], den:['v1'], text:'M₁ = (M₂ × V₂) / V₁'},
+    v1:{num:['m2','v2'], den:['m1'], text:'V₁ = (M₂ × V₂) / M₁'},
+    m2:{num:['m1','v1'], den:['v2'], text:'M₂ = (M₁ × V₁) / V₂'},
+    v2:{num:['m1','v1'], den:['m2'], text:'V₂ = (M₁ × V₁) / M₂'}
+  };
+
+  const state = {target:'v1'};
+  const DEC_KEY = 'kalkulator-pengenceran-desimal';
+  let decimals = (()=>{
+    const n = parseInt(localStorage.getItem(DEC_KEY), 10);
+    return isFinite(n) && n>=0 && n<=8 ? n : 2;
+  })();
+  let lastMain = null;      // nilai terakhir kalkulator utama (untuk sinkronisasi)
+  let syncLock = false;     // mencegah loop sinkronisasi dua arah
+  const $ = id => document.getElementById(id);
+  const el = {};
+
+  /* ---------- Buat UI ---------- */
+  function buildTargets(){
+    $('targets').innerHTML = Object.keys(VARS).map(k=>{
+      const v = VARS[k];
+      return `<button type="button" class="target-btn" data-target="${k}">Cari ${v.symbol}<small>${v.name}</small></button>`;
+    }).join('');
+    $('targets').addEventListener('click', e=>{
+      const b = e.target.closest('.target-btn');
+      if(b){ state.target = b.dataset.target; syncUI(); }
+    });
+  }
+
+  function buildFields(){
+    $('fields').innerHTML = Object.keys(VARS).map(k=>{
+      const v = VARS[k];
+      const opts = Object.keys(UNITS[v.type]).map(u=>`<option value="${u}"${u===v.defaultUnit?' selected':''}>${u}</option>`).join('');
+      return `<div class="field" data-field="${k}">
+        <div class="field-top">
+          <label for="in-${k}"><b>${v.symbol}</b> — ${v.name}</label>
+          <span class="badge" data-badge="${k}">diketahui</span>
+        </div>
+        <div class="controls">
+          <input type="number" id="in-${k}" step="any" min="0" placeholder="masukkan angka" value="${v.defaultVal}">
+          <select id="unit-${k}" aria-label="Satuan ${v.symbol}">${opts}</select>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function syncUI(){
+    document.querySelectorAll('.target-btn').forEach(b=>b.classList.toggle('active', b.dataset.target===state.target));
+    document.querySelectorAll('#fields .field').forEach(f=>{
+      const isT = f.dataset.field===state.target;
+      f.classList.toggle('is-target', isT);
+      f.querySelector('input').disabled = isT;
+      f.querySelector('input').placeholder = isT ? '?' : 'masukkan angka';
+      f.querySelector('[data-badge]').textContent = isT ? 'dicari' : 'diketahui';
+    });
+    $('result').hidden = true;
+    $('error').hidden = true;
+    $('error').textContent = '';
+    $('resultValue').innerHTML = '—';
+    $('factorValue').textContent = '—';
+    $('factorNote').textContent = '';
+    $('steps').innerHTML = '';
+  }
+
+  /* ---------- Utilitas ---------- */
+  const val = k => parseFloat($('in-'+k).value);
+  const unit = k => $('unit-'+k).value;
+  const density = () => parseFloat($('density').value);
+
+  // Satuan dasar: konsentrasi → M / mg/L / %, volume → mL
+  // Konversi gram ↔ mL bergantung kerapatan: V(mL) = m(g) / ρ(g/mL)
+  function toBase(type, value, u){
+    if(type==='vol' && u==='g') return value / density();
+    return value * UNITS[type][u].f;
+  }
+  function fromBase(type, base, u){
+    if(type==='vol' && u==='g') return base * density();
+    return base / UNITS[type][u].f;
+  }
+  function pakaiGram(){
+    return Object.keys(VARS).some(k=>VARS[k].type==='vol' && unit(k)==='g');
+  }
+  function syncDensity(){ $('densityRow').hidden = !pakaiGram(); }
+
+  function fmt(n){
+    if(!isFinite(n)) return '—';
+    if(n===0) return '0';
+    const a = Math.abs(n);
+    if(a>=1e6 || a<1e-4) return n.toExponential(4).replace('e+','e');
+    return parseFloat(n.toPrecision(7)).toLocaleString('id-ID');
+  }
+  function fx(n){ return parseFloat(n.toPrecision(6)).toString(); }
+  // Format hasil mengikuti jumlah desimal yang diatur pengguna (0–8)
+  function fmtOut(n){
+    if(!isFinite(n)) return '—';
+    const a = Math.abs(n);
+    if(a!==0 && (a>=1e7 || a<1e-6)) return n.toExponential(Math.min(decimals,4)).replace('e+','e');
+    return new Intl.NumberFormat('id-ID',{
+      minimumFractionDigits:decimals,
+      maximumFractionDigits:decimals
+    }).format(n);
+  }
+  const fmtMass = n => fmtOut(n);
+  const fmtHasil = (n,type) => fmtOut(n);
+
+  // Menerima angka dengan titik maupun koma desimal, termasuk "1.000,5"
+  function numSol(id){
+    let s = String($(id).value).trim().replace(/\s/g,'');
+    if(s.includes(',') && s.includes('.')) s = s.replace(/\./g,'').replace(',','.');
+    else if(s.includes(',')) s = s.replace(',','.');
+    else if((s.match(/\./g)||[]).length>1) s = s.replace(/\./g,'');
+    return parseFloat(s);
+  }
+
+  function showError(msg){
+    $('error').textContent = msg;
+    $('error').hidden = false;
+    $('result').hidden = true;
+  }
+
+  function toast(msg){
+    const t = $('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>t.classList.remove('show'), 1800);
+  }
+
+  /* ---------- Inti perhitungan ---------- */
+  function hitung(simpan=true){
+    $('error').hidden = true;
+    const target = state.target;
+    const known = Object.keys(VARS).filter(k=>k!==target);
+
+    for(const k of known){
+      const v = val(k);
+      if(!isFinite(v) || v<=0){
+        showError(`Nilai ${VARS[k].symbol} (${VARS[k].name}) harus berupa angka lebih dari 0.`);
+        $('in-'+k).focus();
+        return null;
+      }
+    }
+
+    if(pakaiGram() && (!isFinite(density()) || density()<=0)){
+      showError('Kerapatan larutan harus berupa angka lebih dari 0 g/mL agar satuan gram dapat dikonversi ke mL.');
+      return null;
+    }
+
+    const famM1 = UNITS.conc[unit('m1')].family;
+    const famM2 = UNITS.conc[unit('m2')].family;
+    const FAM = 'M/mM/µM/nM, ppm/mg/L, atau %';
+    if(famM1!==famM2){
+      showError(`M₁ dan M₂ harus memakai keluarga satuan yang sama: ${FAM}. Ubah salah satu satuan konsentrasi.`);
+      return null;
+    }
+    if(target==='m1' && UNITS.conc[unit('m1')].family!==famM2){
+      showError(`Satuan hasil M₁ harus satu keluarga dengan M₂ (${FAM}).`);
+      return null;
+    }
+    if(target==='m2' && UNITS.conc[unit('m2')].family!==famM1){
+      showError(`Satuan hasil M₂ harus satu keluarga dengan M₁ (${FAM}).`);
+      return null;
+    }
+
+    // Semua nilai ke satuan dasar: konsentrasi → M atau mg/L; volume → mL
+    const base = {};
+    for(const k of known){
+      base[k] = toBase(VARS[k].type, val(k), unit(k));
+    }
+
+    const f = FORMULA[target];
+    let resultBase;
+    if(target==='m1') resultBase = base.m2 * base.v2 / base.v1;
+    else if(target==='m2') resultBase = base.m1 * base.v1 / base.v2;
+    else if(target==='v1') resultBase = base.m2 * base.v2 / base.m1;
+    else resultBase = base.m1 * base.v1 / base.m2;
+
+    if(!isFinite(resultBase) || resultBase<=0){
+      showError('Hasil tidak valid. Periksa kembali nilai yang dimasukkan.');
+      return null;
+    }
+
+    // Lengkapi semua nilai dasar untuk faktor pengenceran
+    const all = Object.assign({}, base);
+    all[target] = resultBase;
+    const F = all.m1 / all.m2;
+    const resultUnit = unit(target);
+    const resultVal = fromBase(VARS[target].type, resultBase, resultUnit);
+
+    /* Tampilkan hasil */
+    const hasilTxt = fmtHasil(resultVal, VARS[target].type);
+    $('resultValue').innerHTML = `${hasilTxt} <span>${resultUnit}</span>`;
+    $('factorValue').textContent = `${fmt(F)}×`;
+    $('factorNote').textContent = F>1
+      ? `≈ pengenceran 1 : ${fmt(F)}`
+      : (F<1 ? 'pemekatan (konsentrasi naik)' : 'tanpa pengenceran');
+
+    const numStr = f.num.map(k=>`${fx(val(k))} ${unit(k)}`).join(' × ');
+    const denStr = f.den.map(k=>`${fx(val(k))} ${unit(k)}`).join(' × ');
+    $('steps').innerHTML =
+      `<span class="lbl">Rumus &amp; substitusi</span>`+
+      `<div>${f.text}</div>`+
+      `<div>= ( ${numStr} ) / ( ${denStr} )</div>`+
+      `<div class="hi">= ${VARS[target].symbol} ${hasilTxt} ${resultUnit}</div>`;
+
+    $('result').hidden = false;
+
+    // Simpan nilai lengkap (termasuk hasil) untuk sinkronisasi ke modul penambahan pelarut
+    lastMain = {target, values:{}};
+    Object.keys(VARS).forEach(k=>{
+      lastMain.values[k] = {v: k===target ? resultVal : val(k), u: unit(k)};
+    });
+    const record = {
+      t: Date.now(),
+      target,
+      symbol: VARS[target].symbol,
+      result: hasilTxt,
+      unit: resultUnit,
+      summary: known.map(k=>`${VARS[k].symbol}=${fx(val(k))} ${unit(k)}`).join(' · '),
+      factor: fmt(F),
+      density: density()
+    };
+    if(simpan) simpanRiwayat(record);
+    return record;
+  }
+
+  /* ---------- Riwayat ---------- */
+  const KEY = 'kalkulator-pengenceran-riwayat';
+  function ambilRiwayat(){
+    try{ return JSON.parse(localStorage.getItem(KEY)) || []; }
+    catch(e){ return []; }
+  }
+  function simpanRiwayat(rec){
+    const list = ambilRiwayat();
+    list.unshift(rec);
+    localStorage.setItem(KEY, JSON.stringify(list.slice(0,10)));
+    renderRiwayat();
+  }
+  function renderRiwayat(){
+    const list = ambilRiwayat();
+    const box = $('history');
+    if(!list.length){
+      box.innerHTML = '<p class="empty">Belum ada perhitungan. Hitung salah satu variabel untuk mulai mencatat.</p>';
+      return;
+    }
+    box.innerHTML = list.map((r,i)=>{
+      const isSol = r.type==='solvent';
+      const head = isSol
+        ? `<b>${r.symbol} = ${r.result} ${r.unit}</b> <span style="color:var(--muted)">· ${esc(r.nama||'pelarut')} +${r.tambah} gram</span>`
+        : `<b>${r.symbol} = ${r.result} ${r.unit}</b> <span style="color:var(--muted)">· F ${r.factor}×</span>`;
+      const tag = isSol ? '<span class="badge" style="margin-right:6px">PELARUT</span>' : '';
+      return `<div class="hist-item">
+        <div class="h-main">
+          <div>${tag}${head}</div>
+          <div class="h-meta">${r.summary}</div>
+        </div>
+        <button data-idx="${i}">Pakai lagi</button>
+      </div>`;
+    }).join('');
+  }
+  $('history').addEventListener('click', e=>{
+    const b = e.target.closest('button[data-idx]');
+    if(!b) return;
+    const r = ambilRiwayat()[+b.dataset.idx];
+    if(!r) return;
+    if(r.type==='solvent'){
+      $('sol-c1').value = String(r.c1);
+      $('sol-m1').value = String(r.m1);
+      $('sol-c2').value = String(r.c2);
+      $('sol-nama').value = r.nama || 'air';
+      syncLock = true;
+      hitungPenambahan(false);
+      syncLock = false;
+      document.getElementById('solventCard').scrollIntoView({behavior:'smooth',block:'center'});
+      toast('Data penambahan pelarut dimuat');
+      return;
+    }
+    const parts = r.summary.split(' · ');
+    Object.keys(VARS).forEach(k=>{ $('in-'+k).value = VARS[k].defaultVal; });
+    parts.forEach(p=>{
+      const [sym, rest] = p.split('=');
+      const [v,u] = rest.split(' ');
+      const k = Object.keys(VARS).find(x=>VARS[x].symbol===sym);
+      if(k){ $('in-'+k).value = v; $('unit-'+k).value = u; }
+    });
+    if(r.density!=null) $('density').value = r.density;
+    syncDensity();
+    state.target = r.target;
+    syncUI();
+    hitung(false);
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  /* ---------- Preset ---------- */
+  const PRESETS = [
+    {label:'Stok 1 M → 0,1 M (100 mL)', target:'v1',
+     set:{m1:['1','M'], m2:['0.1','M'], v2:['100','mL'], v1:['','mL']}},
+    {label:'1000 ppm → 50 ppm (250 mL)', target:'v1',
+     set:{m1:['1000','ppm'], m2:['50','ppm'], v2:['250','mL'], v1:['','mL']}},
+    {label:'500 mM → 50 mM (500 mL)', target:'v1',
+     set:{m1:['500','mM'], m2:['50','mM'], v2:['500','mL'], v1:['','mL']}},
+    {label:'Cari M₂ dari 25 mL stok 0,5 M', target:'m2',
+     set:{m1:['0.5','M'], v1:['25','mL'], v2:['500','mL'], m2:['','M']}},
+    {label:'Cari V₂ dari 10 mL stok 2 M → 0,2 M', target:'v2',
+     set:{m1:['2','M'], v1:['10','mL'], m2:['0.2','M'], v2:['','mL']}},
+    {label:'Stok 10% → 2% (500 g)', target:'v1',
+     set:{m1:['10','%'], m2:['2','%'], v2:['500','g'], v1:['','g']}}
+  ];
+  function buildPresets(){
+    $('presets').innerHTML = PRESETS.map((p,i)=>`<button class="preset" data-i="${i}">${p.label}</button>`).join('');
+    $('presets').addEventListener('click', e=>{
+      const b = e.target.closest('.preset');
+      if(!b) return;
+      const p = PRESETS[+b.dataset.i];
+      Object.entries(p.set).forEach(([k,[v,u]])=>{
+        $('in-'+k).value = v;
+        $('unit-'+k).value = u;
+      });
+      state.target = p.target;
+      syncDensity();
+      syncUI();
+      toast('Contoh dimuat — tekan Hitung Hasil');
+    });
+  }
+
+  /* ---------- Penambahan pelarut ---------- */
+  const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function bersihkanSolvent(){
+    $('solventResult').hidden = true;
+    $('errorSolvent').hidden = true;
+    $('errorSolvent').textContent = '';
+    $('sol-m2').textContent = '—';
+    $('sol-tambah').textContent = '—';
+    $('sol-kadar').textContent = '—';
+    $('sol-tambah-lbl').textContent = 'Pelarut ditambahkan';
+    $('sol-steps').innerHTML = '';
+  }
+
+  // Ambil nilai kalkulator utama (harus memakai satuan % untuk kadar dan g/mL untuk massa)
+  function mainToSolvent(showError){
+    if(!lastMain){
+      if(showError) showSolventError('Hitung dulu kalkulator utama sebelum mengambil datanya.');
+      return false;
+    }
+    const a = lastMain.values;
+    if(unit('m1')!=='%' || unit('m2')!=='%' || (unit('v1')!=='g' && unit('v1')!=='mL')){
+      if(showError) showSolventError('Kalkulator utama harus memakai satuan % untuk M₁/M₂ dan g atau mL untuk V₁ agar bisa diambil.');
+      return false;
+    }
+    const massa = unit('v1')==='g' ? a.v1.v : a.v1.v * density();
+    $('sol-c1').value = String(parseFloat(a.m1.v.toPrecision(8)));
+    $('sol-c2').value = String(parseFloat(a.m2.v.toPrecision(8)));
+    $('sol-m1').value = String(parseFloat(massa.toPrecision(8)));
+    bersihkanSolvent();
+    return true;
+  }
+
+  function showSolventError(msg){
+    $('errorSolvent').textContent = msg;
+    $('errorSolvent').hidden = false;
+    $('solventResult').hidden = true;
+  }
+
+  function hitungPenambahan(simpan=true){
+    bersihkanSolvent();
+    const c1 = numSol('sol-c1');
+    const m1 = numSol('sol-m1');
+    const c2 = numSol('sol-c2');
+    const nama = ($('sol-nama').value || '').trim() || 'pelarut';
+    const err = $('errorSolvent');
+    err.hidden = true;
+    const gagal = msg => { err.textContent = msg; err.hidden = false; $('solventResult').hidden = true; return null; };
+
+    if(!isFinite(c1) || c1<=0 || !isFinite(m1) || m1<=0 || !isFinite(c2) || c2<=0){
+      return gagal('Kadar awal, massa awal, dan kadar target harus berupa angka lebih dari 0. Desimal boleh memakai titik atau koma.');
+    }
+    if(c1>100 || c2>100) return gagal('Kadar tidak boleh lebih dari 100%.');
+    if(c2>c1){
+      return gagal('Kadar target lebih tinggi dari kadar awal. Untuk menaikkan kadar, pelarut harus dihilangkan (evaporasi), bukan ditambahkan.');
+    }
+
+    const m2 = c1 * m1 / c2;
+    const tambah = m2 - m1;
+    const n = esc(nama);
+    const nVar = esc(nama.replace(/\s+/g,'_'));
+
+    $('sol-m2').textContent = fmtMass(m2) + ' gram';
+    $('sol-tambah').textContent = fmtMass(tambah) + ' gram';
+    $('sol-tambah-lbl').textContent = nama.charAt(0).toUpperCase() + nama.slice(1) + ' ditambahkan';
+    $('sol-kadar').textContent = fmtOut(c2) + ' %';
+
+    let html =
+      `<div class="hd">1. Hitung massa akhir</div>`+
+      `<div class="eq">${fx(c1)} % × ${fmtMass(m1)} gram = ${fx(c2)} % × m₂</div>`+
+      `<div class="eq">m₂ = (${fx(c1)} × ${fmtMass(m1)}) / ${fx(c2)}</div>`+
+      `<div class="eq ans">m₂ = ${fmtMass(m2)} gram</div>`+
+      `<div class="hd" style="margin-top:12px">2. Hitung jumlah ${n} yang perlu ditambahkan</div>`+
+      `<div class="eq">m_${nVar} = ${fmtMass(m2)} − ${fmtMass(m1)}</div>`+
+      `<div class="eq ans">m_${nVar} = ${fmtMass(tambah)} gram</div>`;
+    if(c2===c1) html += `<div class="eq" style="color:#7a8e93">Kadar sudah sama dengan target — tidak perlu menambah pelarut.</div>`;
+    $('sol-steps').innerHTML = html;
+    $('solventResult').hidden = false;
+
+    if(simpan) simpanRiwayat({
+      t: Date.now(),
+      type: 'solvent',
+      symbol: 'm₂',
+      result: fmtMass(m2),
+      unit: 'gram',
+      tambah: fmtMass(tambah),
+      nama,
+      c1, m1, c2,
+      summary: `C₁=${fx(c1)} % · m₁=${fmtMass(m1)} gram · C₂=${fx(c2)} %`
+    });
+
+    return {m2, tambah, nama, c1, c2, m1};
+  }
+
+  /* ---------- Event ---------- */
+  $('hitung').addEventListener('click', ()=>{
+    const r = hitung(true);
+    if(r) toast('Perhitungan berhasil disimpan');
+  });
+  $('fields').addEventListener('change', e=>{
+    if(e.target.tagName==='SELECT') syncDensity();
+  });
+  $('reset').addEventListener('click', ()=>{
+    Object.keys(VARS).forEach(k=>{
+      $('in-'+k).value = VARS[k].defaultVal;
+      $('unit-'+k).value = VARS[k].defaultUnit;
+    });
+    $('density').value = '1';
+    syncDensity();
+    state.target = 'v1';
+    syncUI();
+    toast('Formulir direset');
+  });
+  function salinTeks(txt){
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(txt).then(()=>toast('Hasil disalin')).catch(()=>saliner(txt));
+    } else saliner(txt);
+  }
+  function saliner(txt){
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    toast(ok ? 'Hasil disalin' : 'Gagal menyalin');
+  }
+  $('salin').addEventListener('click', ()=>{
+    const txt = $('resultValue').textContent.trim() + '  (' + FORMULA[state.target].text + ')';
+    salinTeks(txt);
+  });
+  $('bersihkan').addEventListener('click', ()=>{ $('result').hidden = true; });
+  $('hapusRiwayat').addEventListener('click', ()=>{
+    localStorage.removeItem(KEY); renderRiwayat(); toast('Riwayat dihapus');
+  });
+  function aturDesimal(){
+    let d = parseInt($('decimals').value, 10);
+    if(!isFinite(d) || d<0) d = 0;
+    if(d>8) d = 8;
+    $('decimals').value = d;
+    decimals = d;
+    localStorage.setItem(DEC_KEY, String(d));
+    // Segarkan hasil yang sedang tampil tanpa menyimpan riwayat baru
+    syncLock = true;
+    if(!$('result').hidden) hitung(false);
+    if(!$('solventResult').hidden) hitungPenambahan(false);
+    syncLock = false;
+    toast('Desimal hasil: ' + d + ' angka');
+  }
+  $('decimals').addEventListener('input', aturDesimal);
+  $('decimals').addEventListener('change', aturDesimal);
+  $('solventCard').addEventListener('input', e=>{ if(e.target.tagName==='INPUT') bersihkanSolvent(); });
+  $('solventCard').addEventListener('change', e=>{ if(e.target.tagName==='INPUT') bersihkanSolvent(); });
+  $('hitungSolvent').addEventListener('click', ()=>{
+    if(hitungPenambahan()) toast('Perhitungan penambahan pelarut selesai');
+  });
+  $('ambilDariUtama').addEventListener('click', ()=>{
+    if(mainToSolvent(true)) toast('Nilai kalkulator utama dipakai di sini');
+  });
+  $('resetSolvent').addEventListener('click', ()=>{
+    $('sol-c1').value = '35'; $('sol-m1').value = '1000'; $('sol-c2').value = '33'; $('sol-nama').value = 'air';
+    bersihkanSolvent();
+    toast('Formulir penambahan pelarut direset');
+  });
+  $('tutupSolvent').addEventListener('click', bersihkanSolvent);
+  $('salinSolvent').addEventListener('click', ()=>{
+    const txt = $('solventResult').innerText.replace(/\n{2,}/g, '\n').trim();
+    salinTeks(txt);
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Enter' && document.activeElement.tagName==='INPUT'){
+      e.preventDefault();
+      if(document.activeElement.closest('#solventCard')) hitungPenambahan();
+      else hitung(true);
+    }
+  });
+
+  /* ---------- Init ---------- */
+  $('decimals').value = decimals;
+  // Pastikan kolom kadar/massa selalu bisa diketik
+  ['sol-c1','sol-m1','sol-c2'].forEach(id=>{
+    $(id).disabled = false;
+    $(id).readOnly = false;
+  });
+  buildTargets();
+  buildFields();
+  buildPresets();
+  renderRiwayat();
+  syncDensity();
+  syncUI();
+
+  // Inisialisasi dari riwayat kalkulator utama terakhir (entri pelarut dilewati)
+  const last = ambilRiwayat().find(r=>r.type!=='solvent');
+  if(last){
+    const parts = last.summary.split(' · ');
+    parts.forEach(p=>{
+      const [sym, rest] = p.split('=');
+      const [v,u] = rest.split(' ');
+      const k = Object.keys(VARS).find(x=>VARS[x].symbol===sym);
+      if(k){ $('in-'+k).value = v; $('unit-'+k).value = u; }
+    });
+    if(last.density!=null) $('density').value = last.density;
+    syncDensity();
+    state.target = last.target;
+    syncUI();
+  }
+})();
+</script>
+</body>
+</html>
